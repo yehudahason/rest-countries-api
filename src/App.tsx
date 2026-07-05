@@ -1,40 +1,63 @@
-import Header from "./components/Header";
-import Footer from "./components/Footer";
+import { HashRouter, Route, Routes } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Main from "./components/Main";
+import Layout from "./components/Layout";
 import type { Country } from "./types";
-import FlagPage from "./components/FlagPage";
+import CountryPage from "./components/CountryPage";
 export default function App() {
   const [dark, setDark] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [searchRegion, setSearchRegion] = useState<string>("");
-  const [flagPage, setFlagPage] = useState<Country | "">("");
-
+  const [countryPage, setCountryPage] = useState<Country | "">("");
+  const baseUrl = import.meta.env.BASE_URL;
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
+  const { isLoading, error, data } = useQuery<Country[]>({
+    queryKey: ["repoData"],
+    queryFn: async () => {
+      const response = await fetch(`${baseUrl}data.json`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return await response.json();
+    },
+  });
+  if (isLoading) return "Loading...";
+
+  if (error) return <h1>{error.message}</h1>;
   return (
     <>
-      <Header dark={dark} setDark={setDark} />
-      <main
-        className="
-      
-      min-h-screen dark:text-white flex flex-col gap-6 justify-start items-center dark:bg-blue-950 bg-gray-100"
-      >
-        {!flagPage ? (
-          <Main
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            setSearchRegion={setSearchRegion}
-            searchRegion={searchRegion}
-            setFlagPage={setFlagPage}
-          />
-        ) : (
-          <FlagPage flag={flagPage} setFlagPage={setFlagPage} />
-        )}
-      </main>
-      <Footer />
+      <HashRouter>
+        <Routes>
+          <Route element={<Layout dark={dark} setDark={setDark} />}>
+            <Route
+              path="/"
+              element={
+                <Main
+                  data={data ?? []}
+                  searchTerm={searchTerm}
+                  searchRegion={searchRegion}
+                  setSearchTerm={setSearchTerm}
+                  setSearchRegion={setSearchRegion}
+                />
+              }
+            />
+            <Route
+              path="/country/:name"
+              element={
+                <CountryPage
+                  data={data ?? []}
+                  countryPage={countryPage}
+                  setCountryPage={setCountryPage}
+                />
+              }
+            />
+          </Route>
+        </Routes>
+      </HashRouter>
     </>
   );
 }
