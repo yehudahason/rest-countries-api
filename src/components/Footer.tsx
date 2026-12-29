@@ -12,7 +12,7 @@ export default function Footer() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          @Yehuda Hason
+          @Yehuda Hason <span className="sr-only">(opens in a new tab)</span>
         </a>
       </div>
     </footer>

@@ -1,140 +1,75 @@
-import { useEffect } from "react";
 import type { Country } from "./types";
+import { Link, useLocation, useParams } from "react-router-dom";
+import BackLink from "./components/BackLink";
 
-import { useParams, useNavigate } from "react-router-dom";
-type CountryPageProps = {
-  data: Country[];
-  countryPage: Country | "";
-  setCountryPage: (value: Country | "") => void;
-};
-
-export default function CountryPage({
-  data,
-  countryPage,
-  setCountryPage,
-}: CountryPageProps) {
-  const baseUrl = import.meta.env.BASE_URL;
-  const navigate = useNavigate();
+export default function CountryPage({ data }: { data: Country[] }) {
   const { name } = useParams();
-
-  useEffect(() => {
-    const country = data.find((item) => item.name === name) ?? "";
-    setCountryPage(country);
-  }, [data, name, setCountryPage]);
+  const location = useLocation();
+  const country = data.find((item) => item.name === name);
+  const from = location.state?.from;
+  const backTo = typeof from === "string" && (from === "/" || from.startsWith("/?") || from === "/bookmarks") ? from : "/";
+  const borders = (country?.borders ?? [])
+    .map((code) => data.find((item) => item.alpha3Code === code))
+    .filter((item): item is Country => !!item);
 
   return (
-    <section className="w-full  py-12 sm:px-8  px-3 max-w-360 mx-auto">
-      <div className="flex mb-6">
-        <button
-          onClick={() => {
-            setCountryPage("");
-            navigate("/");
-          }}
-          className="cursor-pointer text-preset-4-light flex justify-center
-          items-center gap-2
-          py-2 px-8 dark:bg-blue-900 bg-gray-200 rounded"
-        >
-          <img
-            className="dark:toWhite"
-            src={`${baseUrl}arrow_back.svg`}
-            alt=""
-          />{" "}
-          Back{" "}
-        </button>
-      </div>
-
-      <div className="flex custom:justify-center custom:items-start items-center flex-col custom:flex-row max-w-7xl pt-4 gap-16 ">
-        {countryPage && (
-          <div className="w-140  max-w-full">
-            <img
-              src={countryPage.flag}
-              className="object-cover aspect-5/3 w-full"
-              alt={`Flag of ${countryPage.name}`}
-            />
+    <section className="w-full py-12 sm:px-8 px-3 max-w-360 mx-auto">
+      <BackLink to={backTo} />
+      {!country ? (
+        <h1 className="text-preset-1">Country not found</h1>
+      ) : (
+        <div className="flex custom:justify-center custom:items-start items-center flex-col custom:flex-row max-w-7xl pt-4 gap-16">
+          <div className="w-140 max-w-full">
+            <img src={country.flag} className="object-cover aspect-5/3 w-full" alt={`Flag of ${country.name}`} />
           </div>
-        )}
-        <div className="flex justify-center flex-col items-center gap-6   max-w-140 w-full">
-          {countryPage && (
-            <>
-              <h2 className="text-preset-1 dark:text-white text-gray-950 text-left w-full ">
-                {countryPage.name}
-              </h2>
-              <div className="grid sm:grid-cols-2  grid-cols-1   sm:gap-4 w-full">
-                <div className="block">
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Native name:</span>{" "}
-                    {countryPage.nativeName}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Population:</span>{" "}
-                    {countryPage.population}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Region:</span>{" "}
-                    {countryPage.region}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Sub Region:</span>{" "}
-                    {countryPage.subregion}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Capital:</span>{" "}
-                    {countryPage.capital}
-                  </p>
-                </div>
-                <div className=" block">
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">
-                      Top Level Domain:
-                    </span>{" "}
-                    {countryPage.topLevelDomain}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Currencies:</span>{" "}
-                    {countryPage.currencies
-                      ? countryPage?.currencies
-                          .map((item) => item.name)
-                          .join(", ")
-                      : ""}
-                  </p>
-                  <p className="text-preset-4-light">
-                    <span className="text-preset-4-semibold">Languages:</span>{" "}
-                    {countryPage.languages
-                      ? countryPage.languages
-                          .map((item) => item.name)
-                          .join(", ")
-                      : ""}
-                  </p>
-                </div>
-              </div>
-            </>
-          )}
-          <div className="flex sm:flex-row w-full justify-start  flex-col gap-4 ">
-            {countryPage && countryPage.borders && (
-              <>
-                <strong className=" pt-1 w-full max-w-35">
-                  Borders Countries:
-                </strong>
-                <ul className="flex flex-wrap items-start justify-start gap-4 max-w-100">
-                  {countryPage.borders.map((border) => {
-                    const country = data.find(
-                      (country) => country.alpha3Code === border,
-                    );
-                    return (
-                      <li
-                        className="text-preset-4-light rounded bg-white px-1.5 dark:bg-blue-900"
-                        key={border}
+
+          <div className="flex justify-center flex-col items-center gap-6 max-w-140 w-full min-w-0">
+            <h1 className="text-preset-1 dark:text-white text-gray-950 text-left w-full wrap-break-word">{country.name}</h1>
+            <div className="grid sm:grid-cols-2 grid-cols-1 sm:gap-4 w-full">
+              <dl>
+                <Fact label="Native name" value={country.nativeName} />
+                <Fact label="Population" value={country.population.toLocaleString("en-US")} />
+                <Fact label="Region" value={country.region} />
+                <Fact label="Sub region" value={country.subregion} />
+                <Fact label="Capital" value={country.capital} />
+              </dl>
+              <dl>
+                <Fact label="Top level domain" value={country.topLevelDomain?.join(", ")} />
+                <Fact label="Currencies" value={country.currencies?.map((item) => item.name).join(", ")} />
+                <Fact label="Languages" value={country.languages?.map((item) => item.name).join(", ")} />
+              </dl>
+            </div>
+
+            <div className="flex sm:flex-row w-full justify-start flex-col gap-4">
+              <h2 className="font-bold pt-1 w-full max-w-35">Border countries:</h2>
+              {borders.length ? (
+                <ul role="list" aria-label="Border countries" className="flex flex-wrap items-start justify-start gap-4 max-w-100">
+                  {borders.map((border) => (
+                    <li key={border.alpha3Code}>
+                      <Link
+                        to={`/country/${encodeURIComponent(border.name)}`}
+                        state={{ from: backTo }}
+                        className="block text-preset-4-light rounded bg-white px-2 dark:bg-blue-900 shadow-sm min-h-8"
                       >
-                        {country?.name}
-                      </li>
-                    );
-                  })}
+                        {border.name}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
-              </>
-            )}
+              ) : <p>No land borders listed.</p>}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
+  );
+}
+
+function Fact({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="text-preset-4-light wrap-break-word">
+      <dt className="inline text-preset-4-semibold">{label}:</dt>{" "}
+      <dd className="inline">{value || "Not available"}</dd>
+    </div>
   );
 }
