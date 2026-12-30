@@ -145,10 +145,7 @@ The deploy command automatically runs the production build first. Configure GitH
 
 ## Author
 
-Coded by **Yehuda Hason**.
-
-- GitHub - [@yehudahason](https://github.com/yehudahason)
-- Frontend Mentor - [@yehudahason](https://www.frontendmentor.io/profile/yehudahason)
+Coded by [Yehuda Hason](https://github.com/yehudahason).
 
 ## Acknowledgments
 
